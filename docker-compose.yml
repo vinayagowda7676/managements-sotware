@@ -1,0 +1,88 @@
+# Generated for running the Taskly (Laravel 12 + React/Inertia) app in Docker.
+# Uses the Laravel Sail PHP 8.3 runtime (composer.lock requires PHP >= 8.3).
+services:
+    laravel.test:
+        build:
+            context: ./vendor/laravel/sail/runtimes/8.3
+            dockerfile: Dockerfile
+            args:
+                WWWGROUP: '${WWWGROUP:-1000}'
+        image: sail-8.3/app
+        extra_hosts:
+            - 'host.docker.internal:host-gateway'
+        ports:
+            - '${APP_PORT:-8637}:80'
+            - '${VITE_PORT:-5173}:${VITE_PORT:-5173}'
+        environment:
+            WWWUSER: '${WWWUSER:-1000}'
+            LARAVEL_SAIL: 1
+            XDEBUG_MODE: '${SAIL_XDEBUG_MODE:-off}'
+            XDEBUG_CONFIG: '${SAIL_XDEBUG_CONFIG:-client_host=host.docker.internal}'
+            # Run PHP's built-in server DIRECTLY (not `artisan serve`).
+            # `artisan serve` watches .env and auto-restarts when it changes, which
+            # kills in-flight requests — that breaks the web installer (saveWizard
+            # writes .env) with ERR_EMPTY_RESPONSE. This uses the same router script
+            # artisan serve uses internally, but without the .env watcher.
+            # OPcache flags are critical here: the built-in server is CLI SAPI, where
+            # opcache.enable_cli defaults to OFF, so PHP recompiles every file on every
+            # request (~23s/page over the Windows bind mount). Enabling it caches bytecode.
+            # validate_timestamps=0 -> OPcache serves cached bytecode WITHOUT stat()ing
+            # files each request. Critical on the Windows bind mount, where per-request
+            # file stats dominate (~6s/page). Trade-off: code edits need an opcache reset
+            # (restart the container) to take effect — fine for running/testing the app.
+            # IMPORTANT: cd into the public dir first. The router script (server.php)
+            # uses `$publicPath = getcwd()` to decide whether a request maps to a real
+            # static file. If the server's CWD is /var/www/html (not .../public), every
+            # /build/assets/*.js request fails that file_exists() check, falls through to
+            # Laravel, and returns an empty text/html 200 — so the browser refuses to run
+            # the JS modules and the page renders blank. Running with CWD=.../public makes
+            # static assets resolve and be served with the correct MIME type.
+            SUPERVISOR_PHP_COMMAND: "/bin/sh -c 'cd /var/www/html/public && exec /usr/bin/php -d variables_order=EGPCS -d opcache.enable_cli=1 -d opcache.memory_consumption=512 -d opcache.max_accelerated_files=60000 -d opcache.interned_strings_buffer=32 -d opcache.validate_timestamps=0 -S 0.0.0.0:80 -t /var/www/html/public /var/www/html/vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php'"
+            PHP_CLI_SERVER_WORKERS: 4
+            # Force correct asset/app URLs for the chosen host port.
+            APP_URL: 'http://localhost:8637'
+            ASSET_URL: 'http://localhost:8637'
+            # NOTE: Database is intentionally NOT forced here, so the web installer
+            # (or .env) fully controls it. Connect your cloud DB in the installer.
+            # To use the bundled local MySQL instead, enter these in the installer:
+            #   Host: mysql   Port: 3306   DB/User/Pass: test / test / test
+        volumes:
+            - '.:/var/www/html'
+        networks:
+            - sail
+        depends_on:
+            mysql:
+                condition: service_healthy
+
+    mysql:
+        image: 'mysql:8.0'
+        ports:
+            - '${FORWARD_DB_PORT:-33067}:3306'
+        environment:
+            MYSQL_ROOT_PASSWORD: '${DB_PASSWORD:-test}'
+            MYSQL_DATABASE: '${DB_DATABASE:-test}'
+            MYSQL_USER: '${DB_USERNAME:-test}'
+            MYSQL_PASSWORD: '${DB_PASSWORD:-test}'
+        volumes:
+            - 'sail-mysql:/var/lib/mysql'
+        networks:
+            - sail
+        healthcheck:
+            test:
+                - CMD
+                - mysqladmin
+                - ping
+                - '-h'
+                - 'localhost'
+                - '-p${DB_PASSWORD:-test}'
+            retries: 5
+            timeout: 5s
+            interval: 5s
+
+networks:
+    sail:
+        driver: bridge
+
+volumes:
+    sail-mysql:
+        driver: local
