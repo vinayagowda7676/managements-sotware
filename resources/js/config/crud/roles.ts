@@ -8,10 +8,10 @@ export const rolesConfig: CrudConfig = {
     name: 'roles',
     endpoint: route('roles.index'),
     permissions: {
-      view: 'view-roles',
-      create: 'create-roles',
-      edit: 'edit-roles',
-      delete: 'delete-roles'
+      view: 'role_view_any',
+      create: 'role_create',
+      edit: 'role_update',
+      delete: 'role_delete'
     }
   },
   modalSize: '5xl',

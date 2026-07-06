@@ -8,10 +8,10 @@ export const permissionsConfig: CrudConfig = {
     name: 'permissions',
     endpoint: route('permissions.index'),
     permissions: {
-      view: 'view-permissions',
-      create: 'create-permissions',
-      edit: 'edit-permissions',
-      delete: 'delete-permissions'
+      view: 'permission_view_any',
+      create: 'permission_manage',
+      edit: 'permission_manage',
+      delete: 'permission_manage'
     }
   },
   description: t('Manage system permissions for different modules'),

@@ -53,7 +53,7 @@ trait AutoApplyPermissionCheck
             }
         } catch (PermissionDoesNotExist $e) {
             // Permission doesn't exist, check for access to module instead
-            if ($user->hasPermissionTo("access-{$module}-module")) {
+            if ($this->userCan($user, "access-{$module}-module")) {
                 // Default to showing only own records if they have module access
                 if (Schema::hasColumn($query->getModel()->getTable(), 'created_by')) {
                     return $query->where('created_by', $user->id);
@@ -72,7 +72,7 @@ trait AutoApplyPermissionCheck
             }
         } catch (PermissionDoesNotExist $e) {
             // Permission doesn't exist, check for view permission instead
-            if ($user->hasPermissionTo("view-{$module}")) {
+            if ($this->userCan($user, "view-{$module}")) {
                 // Default to showing only own records if they have view permission
                 if (Schema::hasColumn($query->getModel()->getTable(), 'created_by')) {
                     return $query->where('created_by', $user->id);
@@ -80,8 +80,29 @@ trait AutoApplyPermissionCheck
                 return $query;
             }
         }
-        
+
         // If user doesn't have any relevant permissions, return no results
         return $query;
+    }
+
+    /**
+     * Safely check a permission without throwing when it does not exist.
+     *
+     * Spatie's hasPermissionTo() throws PermissionDoesNotExist for unknown
+     * permission names. These fallback checks use a legacy naming scheme
+     * (e.g. "access-roles-module") that may not be seeded, so treat a missing
+     * permission as "not granted" instead of surfacing a 500.
+     *
+     * @param  \Illuminate\Contracts\Auth\Authenticatable  $user
+     * @param  string  $permission
+     * @return bool
+     */
+    protected function userCan($user, $permission)
+    {
+        try {
+            return $user->hasPermissionTo($permission);
+        } catch (PermissionDoesNotExist $e) {
+            return false;
+        }
     }
 }
