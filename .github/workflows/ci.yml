@@ -1,0 +1,76 @@
+name: CI
+
+# Runs the test suite + linters on every pull request and on pushes to any
+# branch EXCEPT main. Pushes to main are handled by deploy.yml (which runs the
+# same tests before deploying), so we skip main here to avoid double runs.
+on:
+  push:
+    branches-ignore:
+      - main
+  pull_request:
+    branches:
+      - main
+
+# Cancel an in-progress CI run if the same branch/PR gets a newer push.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Tests & Lint
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # ---------- PHP ----------
+      - name: Setup PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, dom, fileinfo, sqlite3, pdo_sqlite, gd, bcmath, intl, zip, curl, openssl
+          coverage: none
+          tools: composer:v2
+
+      - name: Copy .env
+        run: cp .env.example .env
+
+      - name: Cache Composer dependencies
+        uses: actions/cache@v4
+        with:
+          path: vendor
+          key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
+
+      - name: Install Composer dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Generate application key
+        run: php artisan key:generate
+
+      - name: Prepare directories
+        run: |
+          mkdir -p storage/framework/{sessions,views,cache} bootstrap/cache
+          chmod -R 775 storage bootstrap/cache
+
+      # ---------- Node / Frontend ----------
+      - name: Setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Build frontend assets
+        run: npm run build
+
+      # ---------- Quality gates ----------
+      - name: Check PHP code style (Pint)
+        run: ./vendor/bin/pint --test
+
+      - name: Run tests (Pest)
+        run: php artisan test

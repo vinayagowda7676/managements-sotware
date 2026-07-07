@@ -496,6 +496,39 @@ export function AppSidebar() {
             });
         }
 
+        // User Management (Users, Roles, Permissions)
+        const userManagementChildren = [];
+
+        if (hasPermission(permissions, 'user_view_any')) {
+            userManagementChildren.push({
+                title: t('Users'),
+                href: route('users.index')
+            });
+        }
+
+        if (hasPermission(permissions, 'role_view_any')) {
+            userManagementChildren.push({
+                title: t('Roles'),
+                href: route('roles.index')
+            });
+        }
+
+        if (hasPermission(permissions, 'permission_view_any')) {
+            userManagementChildren.push({
+                title: t('Permissions'),
+                href: route('permissions.index')
+            });
+        }
+
+        if (userManagementChildren.length > 0) {
+            items.push({
+                title: t('User Management'),
+                icon: Users,
+                children: userManagementChildren.length > 1 ? userManagementChildren : undefined,
+                href: userManagementChildren.length === 1 ? userManagementChildren[0].href : undefined
+            });
+        }
+
         // Settings
         if (hasPermission(permissions, 'settings_view')) {
             items.push({

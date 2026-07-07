@@ -288,7 +288,7 @@ export default function Users() {
   const pageActions = [];
   
   // Add the "Add User" button if user has permission and within limits
-  if (hasPermission(permissions, 'create-users')) {
+  if (hasPermission(permissions, 'user_create')) {
     const canCreate = !planLimits || planLimits.can_create;
     pageActions.push({
       label: planLimits && !canCreate ? t('User Limit Reached ({{current}}/{{max}})', { current: planLimits.current_users, max: planLimits.max_users }) : t('Add User'),
@@ -352,35 +352,35 @@ export default function Users() {
       icon: 'Eye', 
       action: 'view', 
       className: 'text-blue-500',
-      requiredPermission: 'view-users'
+      requiredPermission: 'user_view'
     },
     { 
       label: t('Edit'), 
       icon: 'Edit', 
       action: 'edit', 
       className: 'text-amber-500',
-      requiredPermission: 'edit-users'
+      requiredPermission: 'user_update'
     },
     { 
       label: t('Reset Password'), 
       icon: 'KeyRound', 
       action: 'reset-password', 
       className: 'text-blue-500',
-      requiredPermission: 'reset-password-users'
+      requiredPermission: 'user_reset_password'
     },
     { 
       label: t('Toggle Status'), 
       icon: 'Lock', 
       action: 'toggle-status', 
       className: 'text-amber-500',
-      requiredPermission: 'toggle-status-users'
+      requiredPermission: 'user_toggle_status'
     },
     { 
       label: t('Delete'), 
       icon: 'Trash2', 
       action: 'delete', 
       className: 'text-red-500',
-      requiredPermission: 'delete-users'
+      requiredPermission: 'user_delete'
     }
   ];
 
@@ -534,10 +534,10 @@ export default function Users() {
             onSort={handleSort}
             permissions={permissions}
             entityPermissions={{
-              view: 'view-users',
-              create: 'create-users',
-              edit: 'edit-users',
-              delete: 'delete-users'
+              view: 'user_view',
+              create: 'user_create',
+              edit: 'user_update',
+              delete: 'user_delete'
             }}
           />
 
@@ -605,7 +605,7 @@ export default function Users() {
                   </div>
                 </CardContent>
                 <CardFooter className="flex justify-end gap-1 pt-0 pb-2">
-                  {hasPermission(permissions, 'view-users') && (
+                  {hasPermission(permissions, 'user_view') && (
                     <Tooltip>
                       <TooltipTrigger asChild>
                         <Button 
@@ -620,7 +620,7 @@ export default function Users() {
                       <TooltipContent>{t("View")}</TooltipContent>
                     </Tooltip>
                   )}
-                  {hasPermission(permissions, 'edit-users') && (
+                  {hasPermission(permissions, 'user_update') && (
                     <Tooltip>
                       <TooltipTrigger asChild>
                         <Button 
@@ -635,7 +635,7 @@ export default function Users() {
                       <TooltipContent>{t("Edit")}</TooltipContent>
                     </Tooltip>
                   )}
-                  {hasPermission(permissions, 'edit-users') && (
+                  {hasPermission(permissions, 'user_update') && (
                     <Tooltip>
                       <TooltipTrigger asChild>
                         <Button 
@@ -650,7 +650,7 @@ export default function Users() {
                       <TooltipContent>{t("Reset Password")}</TooltipContent>
                     </Tooltip>
                   )}
-                  {hasPermission(permissions, 'edit-users') && (
+                  {hasPermission(permissions, 'user_update') && (
                     <Tooltip>
                       <TooltipTrigger asChild>
                         <Button 
@@ -665,7 +665,7 @@ export default function Users() {
                       <TooltipContent>{user.status === 'active' ? t('Disable User') : t('Enable User')}</TooltipContent>
                     </Tooltip>
                   )}
-                  {hasPermission(permissions, 'delete-users') && (
+                  {hasPermission(permissions, 'user_delete') && (
                     <Tooltip>
                       <TooltipTrigger asChild>
                         <Button 

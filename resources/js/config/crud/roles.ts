@@ -38,23 +38,23 @@ export const rolesConfig: CrudConfig = {
       { 
         label: t('View'), 
         icon: 'Eye', 
-        action: 'view', 
+        action: 'view',
         className: 'text-blue-500',
-        requiredPermission: 'view-roles'
+        requiredPermission: 'role_view'
       },
-      { 
-        label: t('Edit'), 
-        icon: 'Edit', 
-        action: 'edit', 
+      {
+        label: t('Edit'),
+        icon: 'Edit',
+        action: 'edit',
         className: 'text-amber-500',
-        requiredPermission: 'edit-roles'
+        requiredPermission: 'role_update'
       },
-      { 
-        label: t('Delete'), 
-        icon: 'Trash2', 
-        action: 'delete', 
+      {
+        label: t('Delete'),
+        icon: 'Trash2',
+        action: 'delete',
         className: 'text-red-500',
-        requiredPermission: 'delete-roles',
+        requiredPermission: 'role_delete',
         condition: (row) => !row.is_system_role
       }
     ]

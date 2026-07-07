@@ -533,6 +533,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('permissions/assign', [PermissionController::class, 'assign'])->middleware('permission:permission_assign')->name('permissions.assign');
         Route::post('permissions/manage', [PermissionController::class, 'manage'])->middleware('permission:permission_manage')->name('permissions.manage');
 
+        // User management routes (controller was implemented but routes were never registered)
+        Route::get('users', [UserController::class, 'index'])->middleware('permission:user_view_any')->name('users.index');
+        Route::post('users', [UserController::class, 'store'])->middleware('permission:user_create')->name('users.store');
+        Route::put('users/{user}', [UserController::class, 'update'])->middleware('permission:user_update')->name('users.update');
+        Route::delete('users/{user}', [UserController::class, 'destroy'])->middleware('permission:user_delete')->name('users.destroy');
+        Route::put('users/{user}/reset-password', [UserController::class, 'resetPassword'])->middleware('permission:user_reset_password')->name('users.reset-password');
+        Route::put('users/{user}/toggle-status', [UserController::class, 'toggleStatus'])->middleware('permission:user_toggle_status')->name('users.toggle-status');
+
 
         // SaaS-only admin routes
         Route::middleware('saas.only')->group(function () {

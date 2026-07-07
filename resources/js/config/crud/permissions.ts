@@ -44,23 +44,23 @@ export const permissionsConfig: CrudConfig = {
       { 
         label: t('View'), 
         icon: 'Eye', 
-        action: 'view', 
+        action: 'view',
         className: 'text-blue-500',
-        requiredPermission: 'view-permissions'
+        requiredPermission: 'permission_view_any'
       },
-      { 
-        label: t('Edit'), 
-        icon: 'Edit', 
-        action: 'edit', 
+      {
+        label: t('Edit'),
+        icon: 'Edit',
+        action: 'edit',
         className: 'text-amber-500',
-        requiredPermission: 'edit-permissions'
+        requiredPermission: 'permission_manage'
       },
-      { 
-        label: t('Delete'), 
-        icon: 'Trash2', 
-        action: 'delete', 
+      {
+        label: t('Delete'),
+        icon: 'Trash2',
+        action: 'delete',
         className: 'text-red-500',
-        requiredPermission: 'delete-permissions'
+        requiredPermission: 'permission_manage'
       }
     ]
   },

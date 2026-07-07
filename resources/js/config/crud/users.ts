@@ -8,10 +8,10 @@ export const usersConfig: CrudConfig = {
     name: 'users',
     endpoint: route('users.index'),
     permissions: {
-      view: 'view-users',
-      create: 'create-users',
-      edit: 'edit-users',
-      delete: 'delete-users'
+      view: 'user_view_any',
+      create: 'user_create',
+      edit: 'user_update',
+      delete: 'user_delete'
     }
   },
   modalSize: 'lg',
@@ -57,23 +57,23 @@ export const usersConfig: CrudConfig = {
       { 
         label: t('View'), 
         icon: 'Eye', 
-        action: 'view', 
+        action: 'view',
         className: 'text-blue-500',
-        requiredPermission: 'view-users'
+        requiredPermission: 'user_view'
       },
-      { 
-        label: t('Edit'), 
-        icon: 'Edit', 
-        action: 'edit', 
+      {
+        label: t('Edit'),
+        icon: 'Edit',
+        action: 'edit',
         className: 'text-amber-500',
-        requiredPermission: 'edit-users'
+        requiredPermission: 'user_update'
       },
-      { 
-        label: t('Delete'), 
-        icon: 'Trash2', 
-        action: 'delete', 
+      {
+        label: t('Delete'),
+        icon: 'Trash2',
+        action: 'delete',
         className: 'text-red-500',
-        requiredPermission: 'delete-users'
+        requiredPermission: 'user_delete'
       }
     ]
   },

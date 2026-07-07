@@ -20,8 +20,10 @@ class UserController extends BaseController
     {
         $authUser = Auth::user();
         $authUserRole = $authUser->roles->first()?->name;
-        // Allow superadmin, admin, product-manager, contact-manager, viewer
-        if (!$authUser->hasPermissionTo('view-users')) {
+        // Route already gates on `permission:user_view_any`; keep a defensive
+        // check using the real permission name (the old 'view-users' name does
+        // not exist and made hasPermissionTo() throw a 500).
+        if (!$authUser->hasPermissionTo('user_view_any')) {
             abort(403, __('Unauthorized Access Prevented'));
         }
 
