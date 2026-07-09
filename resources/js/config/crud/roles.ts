@@ -8,10 +8,10 @@ export const rolesConfig: CrudConfig = {
     name: 'roles',
     endpoint: route('roles.index'),
     permissions: {
-      view: 'view-roles',
-      create: 'create-roles',
-      edit: 'edit-roles',
-      delete: 'delete-roles'
+      view: 'role_view',
+      create: 'role_create',
+      edit: 'role_update',
+      delete: 'role_delete'
     }
   },
   modalSize: '5xl',
@@ -40,21 +40,21 @@ export const rolesConfig: CrudConfig = {
         icon: 'Eye', 
         action: 'view', 
         className: 'text-blue-500',
-        requiredPermission: 'view-roles'
+        requiredPermission: 'role_view'
       },
       { 
         label: t('Edit'), 
         icon: 'Edit', 
         action: 'edit', 
         className: 'text-amber-500',
-        requiredPermission: 'edit-roles'
+        requiredPermission: 'role_update'
       },
       { 
         label: t('Delete'), 
         icon: 'Trash2', 
         action: 'delete', 
         className: 'text-red-500',
-        requiredPermission: 'delete-roles',
+        requiredPermission: 'role_delete',
         condition: (row) => !row.is_system_role
       }
     ]

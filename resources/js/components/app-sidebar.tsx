@@ -496,6 +496,33 @@ export function AppSidebar() {
             });
         }
 
+        // User Management (superadmin bypasses permission checks, same as CheckPermission middleware)
+        const isSuperadmin = auth?.user?.type === 'superadmin';
+        const userManagementChildren = [];
+
+        if (isSuperadmin || hasPermission(permissions, 'role_view_any')) {
+            userManagementChildren.push({
+                title: t('Roles'),
+                href: route('roles.index')
+            });
+        }
+
+        if (isSuperadmin || hasPermission(permissions, 'permission_view_any')) {
+            userManagementChildren.push({
+                title: t('Permissions'),
+                href: route('permissions.index')
+            });
+        }
+
+        if (userManagementChildren.length > 0) {
+            items.push({
+                title: t('User Management'),
+                icon: Users,
+                children: userManagementChildren.length > 1 ? userManagementChildren : undefined,
+                href: userManagementChildren.length === 1 ? userManagementChildren[0].href : undefined
+            });
+        }
+
         // Settings
         if (hasPermission(permissions, 'settings_view')) {
             items.push({

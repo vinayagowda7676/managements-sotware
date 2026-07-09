@@ -127,10 +127,12 @@ class RoleSeeder extends Seeder
 
             $companyPermissions = $companyModulePermissions->merge($companyLimitedPermissions);
         } else {
+            // Non-SaaS mode has no superadmin, so the company role also manages roles
             $companyPermissions = Permission::whereIn('module', [
                 'dashboards',
                 'workspace',
                 'currency',
+                'role',
                 'projects',
                 'tasks',
                 'bugs',

@@ -46,6 +46,8 @@ export function PageCrudWrapper({
   const { entity, table, filters = [], form, hooks } = config;
   const { auth, ...pageProps } = usePage().props as any;
   const permissions = auth?.permissions || [];
+  // Superadmin bypasses permission checks, same as CheckPermission middleware
+  const isSuperadmin = auth?.user?.type === 'superadmin';
   
   // Get data from page props using entity name
   const data = pageProps[entity.name] || { data: [], links: [] };
@@ -335,7 +337,7 @@ export function PageCrudWrapper({
   
   // Add custom buttons with permission check
   buttons.forEach(button => {
-    if (!button.permission || hasPermission(permissions, button.permission)) {
+    if (!button.permission || isSuperadmin || hasPermission(permissions, button.permission)) {
       pageActions.push({
         label: button.label,
         icon: button.icon,
@@ -346,7 +348,7 @@ export function PageCrudWrapper({
   });
 
   // Add the default "Add" button if allowed and user has permission
-  if (showAddButton && hasPermission(permissions, entity.permissions.create)) {
+  if (showAddButton && (isSuperadmin || hasPermission(permissions, entity.permissions.create))) {
     pageActions.push({
       label: `Add ${entity.name.slice(0, -1).charAt(0).toUpperCase() + entity.name.slice(0, -1).slice(1)}`,
       icon: <PlusIcon className="h-4 w-4" />,

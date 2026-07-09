@@ -47,9 +47,15 @@ interface Workspace {
     pending_invitations: Invitation[];
 }
 
+interface WorkspaceRole {
+    name: string;
+    label: string;
+    description?: string;
+}
+
 interface Props {
     workspace: Workspace;
-    availableRoles: string[];
+    availableRoles: WorkspaceRole[];
     errors?: {
         error?: string;
         upgrade_link?: string;
@@ -163,7 +169,7 @@ export default function Show({ workspace, availableRoles, errors, isSaasMode = t
 
     const { data, setData, post, processing, errors: formErrors, reset } = useForm({
         email: '',
-        role: availableRoles[0] || 'member'
+        role: availableRoles[0]?.name || ''
     });
 
     const { data: settingsData, setData: setSettingsData, put: putSettings, processing: settingsProcessing, errors: settingsErrors } = useForm({
@@ -407,15 +413,11 @@ export default function Show({ workspace, availableRoles, errors, isSaasMode = t
                                             <SelectValue placeholder={availableRoles.length === 0 ? t('No roles available') : t('Select role')} />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            {availableRoles.includes('manager') && (
-                                                <SelectItem value="manager">{t('Manager - Full access')}</SelectItem>
-                                            )}
-                                            {availableRoles.includes('member') && (
-                                                <SelectItem value="member">{t('Member - Standard access')}</SelectItem>
-                                            )}
-                                            {availableRoles.includes('client') && (
-                                                <SelectItem value="client">{t('Client - Limited access')}</SelectItem>
-                                            )}
+                                            {availableRoles.map((role) => (
+                                                <SelectItem key={role.name} value={role.name}>
+                                                    {role.label}
+                                                </SelectItem>
+                                            ))}
                                         </SelectContent>
                                     </Select>
                                     {availableRoles.length === 0 && (
@@ -429,7 +431,7 @@ export default function Show({ workspace, availableRoles, errors, isSaasMode = t
                                 <Alert>
                                     <Info className="h-4 w-4" />
                                     <AlertDescription>
-                                        {t('Available roles based on your current plan limits')}: {availableRoles.join(', ')}
+                                        {t('Available roles based on your current plan limits')}: {availableRoles.map((role) => role.label).join(', ')}
                                     </AlertDescription>
                                 </Alert>
                             )}

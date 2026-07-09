@@ -20,7 +20,7 @@ import { ChevronDown, ChevronUp, ChevronsUpDown } from 'lucide-react';
 import * as LucidIcons from 'lucide-react';
 import { hasPermission } from '@/utils/authorization';
 import { TableColumn, TableAction } from '@/types/crud';
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
 
 interface CrudTableProps {
@@ -58,6 +58,9 @@ export function CrudTable({
   showActions = true,
 }: CrudTableProps) {
   const { t } = useTranslation();
+  const { auth } = usePage().props as any;
+  // Superadmin bypasses permission checks, same as CheckPermission middleware
+  const isSuperadmin = auth?.user?.type === 'superadmin';
   const renderSortIcon = (column: TableColumn) => {
     if (!column.sortable) return null;
 
@@ -86,7 +89,7 @@ export function CrudTable({
               ? entityPermissions.delete
               : action.permission));
 
-    return !permissionKey || hasPermission(permissions, permissionKey);
+    return !permissionKey || isSuperadmin || hasPermission(permissions, permissionKey);
   });
   const renderActionButtons = (row: any) => {
     return (
@@ -105,7 +108,7 @@ export function CrudTable({
             )
           );
 
-          if (permissionKey && !hasPermission(permissions, permissionKey)) {
+          if (permissionKey && !isSuperadmin && !hasPermission(permissions, permissionKey)) {
             return null;
           }
 

@@ -28,7 +28,7 @@ class WorkspaceInvitationController extends Controller
 
         $request->validate([
             'email' => 'required|email',
-            'role' => 'required|in:manager,member,client,admin,user'
+            'role' => ['required', \Illuminate\Validation\Rule::exists('roles', 'name')->whereNotIn('name', Workspace::NON_INVITABLE_ROLES)]
         ]);
 
         // Check if email is properly configured before sending invitation

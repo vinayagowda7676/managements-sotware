@@ -2,35 +2,33 @@
 
 return [
     'superadmin' => [
-        'dashboard',
-        'users',
-        'roles',
-        'permissions',
-        'companies',
-        'plans',
-        'plan_requests',
-        'plan_orders',
-        'currencies',
+        'dashboards',
+        'user',
+        'role',
+        'permission',
+        'company',
+        'plan',
+        'currency',
         'referral',
-        'coupons',
+        'coupon',
         'settings'
     ],
-    
+
     'company' => [
-        'dashboard',
-        'users',
-        'roles',
-        'plans',
+        'dashboards',
+        'user',
+        'role',
+        'plan',
         'referral',
         'settings', // Limited settings for company users
-        'webhooks',
+        'webhook',
         'projects',
         'tasks',
         'bugs',
-        'timesheets',
-        'budgets',
-        'expenses',
-        'invoices',
+        'timesheet',
+        'budget',
+        'expense',
+        'invoice',
         'zoom_meeting'
     ]
 ];

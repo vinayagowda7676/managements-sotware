@@ -2,7 +2,6 @@
 
 namespace App\Traits;
 
-use Spatie\Permission\Exceptions\PermissionDoesNotExist;
 use Illuminate\Support\Facades\Schema;
 
 trait AutoApplyPermissionCheck
@@ -39,46 +38,44 @@ trait AutoApplyPermissionCheck
             return $query;
         }
         
-        // For company users, show only their created records
+        // For company users, show their created records plus system records with no creator
         if ($user->hasRole(['company'])) {
+            if (Schema::hasColumn($query->getModel()->getTable(), 'created_by')) {
+                return $query->where(function ($q) use ($user) {
+                    $q->where('created_by', $user->id)->orWhereNull('created_by');
+                });
+            }
+        }
+        
+        // checkPermissionTo returns false (instead of throwing) when the permission doesn't exist
+
+        // If user has permission to list all items, return the query without filtering
+        if ($user->checkPermissionTo("manage-any-{$module}")) {
+            return $query;
+        }
+
+        // Module access defaults to showing only own records
+        if ($user->checkPermissionTo("access-{$module}-module")) {
             if (Schema::hasColumn($query->getModel()->getTable(), 'created_by')) {
                 return $query->where('created_by', $user->id);
             }
+            return $query;
         }
-        
-        try {
-            // If user has permission to list all items, return the query without filtering
-            if ($user->hasPermissionTo("manage-any-{$module}")) {
-                return $query;
+
+        // If user has permission to list only their own items, filter by created_by
+        if ($user->checkPermissionTo("manage-own-{$module}")) {
+            if (Schema::hasColumn($query->getModel()->getTable(), 'created_by')) {
+                return $query->where('created_by', $user->id);
             }
-        } catch (PermissionDoesNotExist $e) {
-            // Permission doesn't exist, check for access to module instead
-            if ($user->hasPermissionTo("access-{$module}-module")) {
-                // Default to showing only own records if they have module access
-                if (Schema::hasColumn($query->getModel()->getTable(), 'created_by')) {
-                    return $query->where('created_by', $user->id);
-                }
-                return $query;
-            }
+            return $query;
         }
-        
-        try {
-            // If user has permission to list only their own items, filter by created_by
-            if ($user->hasPermissionTo("manage-own-{$module}")) {
-                if (Schema::hasColumn($query->getModel()->getTable(), 'created_by')) {
-                    return $query->where('created_by', $user->id);
-                }
-                return $query;
+
+        // View permission defaults to showing only own records
+        if ($user->checkPermissionTo("view-{$module}")) {
+            if (Schema::hasColumn($query->getModel()->getTable(), 'created_by')) {
+                return $query->where('created_by', $user->id);
             }
-        } catch (PermissionDoesNotExist $e) {
-            // Permission doesn't exist, check for view permission instead
-            if ($user->hasPermissionTo("view-{$module}")) {
-                // Default to showing only own records if they have view permission
-                if (Schema::hasColumn($query->getModel()->getTable(), 'created_by')) {
-                    return $query->where('created_by', $user->id);
-                }
-                return $query;
-            }
+            return $query;
         }
         
         // If user doesn't have any relevant permissions, return no results

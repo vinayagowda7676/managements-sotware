@@ -8,10 +8,10 @@ export const permissionsConfig: CrudConfig = {
     name: 'permissions',
     endpoint: route('permissions.index'),
     permissions: {
-      view: 'view-permissions',
-      create: 'create-permissions',
-      edit: 'edit-permissions',
-      delete: 'delete-permissions'
+      view: 'permission_view_any',
+      create: 'permission_manage',
+      edit: 'permission_manage',
+      delete: 'permission_manage'
     }
   },
   description: t('Manage system permissions for different modules'),
@@ -46,21 +46,21 @@ export const permissionsConfig: CrudConfig = {
         icon: 'Eye', 
         action: 'view', 
         className: 'text-blue-500',
-        requiredPermission: 'view-permissions'
+        requiredPermission: 'permission_view_any'
       },
       { 
         label: t('Edit'), 
         icon: 'Edit', 
         action: 'edit', 
         className: 'text-amber-500',
-        requiredPermission: 'edit-permissions'
+        requiredPermission: 'permission_manage'
       },
       { 
         label: t('Delete'), 
         icon: 'Trash2', 
         action: 'delete', 
         className: 'text-red-500',
-        requiredPermission: 'delete-permissions'
+        requiredPermission: 'permission_manage'
       }
     ]
   },

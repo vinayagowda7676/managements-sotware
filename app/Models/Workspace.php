@@ -96,21 +96,34 @@ class Workspace extends Model
 
     
     /**
+     * Roles that represent account/workspace ownership and cannot be assigned via invitation
+     */
+    public const NON_INVITABLE_ROLES = ['superadmin', 'super admin', 'company', 'owner'];
+
+    /**
      * Get available roles for invitation (excluding roles at limit)
      */
     public function getAvailableInvitationRoles(): array
     {
-        $roles = ['member', 'manager', 'client'];
-        
+        $roles = Role::whereNotIn('name', self::NON_INVITABLE_ROLES)
+            ->orderBy('id')
+            ->get()
+            ->map(fn ($role) => [
+                'name' => $role->name,
+                'label' => $role->label ?: ucfirst($role->name),
+                'description' => $role->description,
+            ])
+            ->all();
+
         // In non-SaaS mode, all roles are available
         if (!isSaasMode()) {
             return $roles;
         }
-        
+
         $planLimitService = app(\App\Services\PlanLimitService::class);
-        
+
         return array_values(array_filter($roles, function($role) use ($planLimitService) {
-            $result = $planLimitService->canAddUserToWorkspace($this, $role);
+            $result = $planLimitService->canAddUserToWorkspace($this, $role['name']);
             return $result['allowed'];
         }));
     }
