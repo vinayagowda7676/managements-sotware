@@ -8,6 +8,7 @@ services:
             args:
                 WWWGROUP: '${WWWGROUP:-1000}'
         image: sail-8.3/app
+        restart: unless-stopped
         extra_hosts:
             - 'host.docker.internal:host-gateway'
         ports:
@@ -39,9 +40,10 @@ services:
             # static assets resolve and be served with the correct MIME type.
             SUPERVISOR_PHP_COMMAND: "/bin/sh -c 'cd /var/www/html/public && exec /usr/bin/php -d variables_order=EGPCS -d opcache.enable_cli=1 -d opcache.memory_consumption=512 -d opcache.max_accelerated_files=60000 -d opcache.interned_strings_buffer=32 -d opcache.validate_timestamps=0 -S 0.0.0.0:80 -t /var/www/html/public /var/www/html/vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php'"
             PHP_CLI_SERVER_WORKERS: 4
-            # Force correct asset/app URLs for the chosen host port.
-            APP_URL: 'http://localhost:8637'
-            ASSET_URL: 'http://localhost:8637'
+            # Force correct asset/app URLs. Served via HTTPS behind the Omvedha
+            # nginx reverse proxy at https://management.shopwellvia.in.
+            APP_URL: 'https://management.shopwellvia.in'
+            ASSET_URL: 'https://management.shopwellvia.in'
             # NOTE: Database is intentionally NOT forced here, so the web installer
             # (or .env) fully controls it. Connect your cloud DB in the installer.
             # To use the bundled local MySQL instead, enter these in the installer:
@@ -50,39 +52,12 @@ services:
             - '.:/var/www/html'
         networks:
             - sail
-        depends_on:
-            mysql:
-                condition: service_healthy
-
-    mysql:
-        image: 'mysql:8.0'
-        ports:
-            - '${FORWARD_DB_PORT:-33067}:3306'
-        environment:
-            MYSQL_ROOT_PASSWORD: '${DB_PASSWORD:-test}'
-            MYSQL_DATABASE: '${DB_DATABASE:-test}'
-            MYSQL_USER: '${DB_USERNAME:-test}'
-            MYSQL_PASSWORD: '${DB_PASSWORD:-test}'
-        volumes:
-            - 'sail-mysql:/var/lib/mysql'
-        networks:
-            - sail
-        healthcheck:
-            test:
-                - CMD
-                - mysqladmin
-                - ping
-                - '-h'
-                - 'localhost'
-                - '-p${DB_PASSWORD:-test}'
-            retries: 5
-            timeout: 5s
-            interval: 5s
+            - omvedha-prod_default
 
 networks:
     sail:
         driver: bridge
-
-volumes:
-    sail-mysql:
-        driver: local
+    # Shared with the Omvedha stack so its nginx (omvedha-prod-web-1) can reach
+    # this app by its `laravel.test` alias and reverse-proxy the subdomain.
+    omvedha-prod_default:
+        external: true
